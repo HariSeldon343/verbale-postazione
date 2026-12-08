@@ -1,7 +1,7 @@
 ﻿# Esame di sito e posta di un dominio, caricato da verbale-postazione.ps1.
 # Solo interrogazioni DNS, richieste web normali e una visita con Edge: nessuna scansione.
 
-$GiorniCertificato = 30   # soglia scelta per il prototipo
+$GiorniCertificato = 30   # soglia scelta per lo strumento
 # emittenti dei filtri HTTPS di antivirus e proxy: il certificato letto non è quello del sito
 $FiltriTls = 'ESET|Kaspersky|Avast|AVG|Bitdefender|Fortinet|FortiGate|Zscaler|Sophos|Palo Alto|Netskope|Trend Micro|Norton|McAfee|Cisco Umbrella|WatchGuard|Untangle|SSL Filter|SSL Inspection|Web Shield'
 

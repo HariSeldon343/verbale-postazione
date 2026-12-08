@@ -1,4 +1,4 @@
-Verbale della postazione 0.4.1
+Verbale della postazione 0.4.2
 
 A che cosa serve
 
@@ -104,8 +104,8 @@ Limiti
 7. Con un filtro HTTPS di un antivirus o di un proxy si legge il  
    certificato del filtro. Il verbale lo segnala se l'emittente è fra i  
    nomi noti allo strumento.  
-8. Lo strumento è stato provato il 7 dicembre 2026 su due PC con  
-   Windows 11 Home, la versione 0.4.1 su uno dei due. Non è stato  
+8. Lo strumento è stato provato il 7 e l'8 dicembre 2026 su due PC con  
+   Windows 11 Home, la versione 0.4.2 su uno dei due. Non è stato  
    provato su Windows 10 né su Windows Pro.
 
 Uso responsabile

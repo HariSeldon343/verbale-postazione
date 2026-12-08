@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 <#
-Verbale della postazione (prototipo).
+Verbale della postazione.
 Legge le impostazioni di sicurezza di un PC Windows e, a richiesta, quello che un dominio espone
 (posta, sito, cookie al primo caricamento), poi scrive un verbale in Word.
 Sola lettura: non modifica il sistema e non invia dati a server propri.
@@ -25,8 +25,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versione = '0.4.1'
-$MinutiBlocco = 15   # soglia scelta per il prototipo, non è un obbligo di legge
+$Versione = '0.4.2'
+$MinutiBlocco = 15   # soglia scelta per lo strumento, non è un obbligo di legge
 if (-not $Uscita) { $Uscita = Join-Path $PSScriptRoot 'Verbali' }
 
 . (Join-Path $PSScriptRoot 'esame-dominio.ps1')
@@ -260,7 +260,7 @@ function Get-Esiti($d) {
     if ($d.pc.build -gt 0 -and $d.pc.build -lt 22000 -and $d.pc.sistema -notmatch 'Server') {
         if ($d.pc.sistema -match 'LTS') { Riga 'Sistema operativo' "$win${a}Edizione a lungo termine: controllare la data di fine supporto.$avvio" $V }
         else { Riga 'Sistema operativo' "$win${a}Windows 10 ha chiuso il supporto il 14/10/2025: controllare se è attivo il programma di aggiornamenti estesi (ESU).$avvio" $C }
-    } else { Riga 'Sistema operativo' "$win$avvio${a}Il prototipo non controlla la data di fine supporto della versione." $I }
+    } else { Riga 'Sistema operativo' "$win$avvio${a}Lo strumento non controlla la data di fine supporto della versione." $I }
 
     # Aggiornamenti
     $righe = @()
@@ -277,7 +277,7 @@ function Get-Esiti($d) {
     $testoAgg = $righe -join $a
     if ($null -eq $d.aggiornamenti.mancanti) { Riga 'Aggiornamenti' $testoAgg $V }
     elseif ($n -gt 0) { Riga 'Aggiornamenti' $testoAgg $C }
-    elseif ($null -ne $eta -and $eta -gt 14) { Riga 'Aggiornamenti' "$testoAgg${a}La ricerca risale a più di 14 giorni fa: soglia scelta dal prototipo." $V }
+    elseif ($null -ne $eta -and $eta -gt 14) { Riga 'Aggiornamenti' "$testoAgg${a}La ricerca risale a più di 14 giorni fa: soglia scelta dallo strumento." $V }
     else { Riga 'Aggiornamenti' $testoAgg $R }
 
     # Antivirus
@@ -300,7 +300,7 @@ function Get-Esiti($d) {
         if ($stato -eq $R -and $registrato -and -not $altriProdotti -and "$($dif.modalita)" -notmatch 'Passive|EDR|Not running') {
             $vecchie = if ($dif.aggiornate) { Giorni $dif.aggiornate $d.data } else { $null }
             if (-not $dif.tempoReale) { $stato = $C; $righe += 'La protezione in tempo reale è spenta.' }
-            elseif ($null -ne $vecchie -and $vecchie -gt 7) { $stato = $V; $righe += 'Le definizioni hanno più di 7 giorni: soglia scelta dal prototipo.' }
+            elseif ($null -ne $vecchie -and $vecchie -gt 7) { $stato = $V; $righe += 'Le definizioni hanno più di 7 giorni: soglia scelta dallo strumento.' }
         }
     }
     Riga 'Antivirus' ($righe -join $a) $stato
@@ -408,8 +408,8 @@ function Get-Esiti($d) {
     if ($null -eq $d.programmi) { Riga 'Programmi installati' 'Elenco non leggibile.' $V }
     else {
         $remoto = @($d.programmi | Where-Object { $_.nome -match 'AnyDesk|TeamViewer|RustDesk|UltraVNC|TightVNC|RealVNC|VNC Server|Supremo|ScreenConnect|ConnectWise|LogMeIn|Splashtop|Chrome Remote Desktop|UltraViewer|Radmin|Ammyy|NinjaOne|Atera|Zoho Assist|RemotePC' } | ForEach-Object { "$($_.nome) $($_.versione)".Trim() })
-        $accessoRemoto = if ($remoto.Count) { "Programmi di accesso remoto riconosciuti: $($remoto -join '; ')." } else { 'Nessun programma di accesso remoto riconosciuto fra i nomi noti al prototipo.' }
-        Riga 'Programmi installati' "Programmi rilevati: $(@($d.programmi).Count), elencati in appendice.${a}$accessoRemoto${a}Il prototipo non controlla se sono ancora supportati." $I
+        $accessoRemoto = if ($remoto.Count) { "Programmi di accesso remoto riconosciuti: $($remoto -join '; ')." } else { 'Nessun programma di accesso remoto riconosciuto fra i nomi noti allo strumento.' }
+        Riga 'Programmi installati' "Programmi rilevati: $(@($d.programmi).Count), elencati in appendice.${a}$accessoRemoto${a}Lo strumento non controlla se sono ancora supportati." $I
     }
 }
 
@@ -580,10 +580,10 @@ function Get-Corpo($d, $esiti, $differenze, $dataPrima) {
     [void]$c.Append((Par 'Come leggere il verbale' 'Titolo1'))
     [void]$c.Append((Par "Il verbale fotografa quanto letto alla data indicata. Il controllo è in sola lettura. 'Da verificare' indica un dato che lo strumento non può stabilire da solo. Il verbale non è una valutazione di conformità: il giudizio sulle misure resta a chi lo firma."))
     if ($conPc) {
-        [void]$c.Append((Par "Le soglie usate per il PC sono scelte del prototipo: blocco dello schermo entro $MinutiBlocco minuti, definizioni antivirus non più vecchie di 7 giorni, ultima ricerca degli aggiornamenti entro 14 giorni. I programmi di accesso remoto si riconoscono da un elenco di nomi noti."))
+        [void]$c.Append((Par "Le soglie usate per il PC sono scelte dello strumento: blocco dello schermo entro $MinutiBlocco minuti, definizioni antivirus non più vecchie di 7 giorni, ultima ricerca degli aggiornamenti entro 14 giorni. I programmi di accesso remoto si riconoscono da un elenco di nomi noti."))
     }
     if ($conDominio) {
-        [void]$c.Append((Par "La visita del sito è fatta con Microsoft Edge senza interfaccia, con un profilo nuovo e senza toccare il banner dei cookie: con un visitatore reale il sito può comportarsi in modo diverso. Per la parte sui cookie il riferimento sono le Linee guida cookie e altri strumenti di tracciamento del Garante per la protezione dei dati personali, 10 giugno 2021. La soglia sulla scadenza del certificato e le cinque intestazioni controllate sono scelte del prototipo."))
+        [void]$c.Append((Par "La visita del sito è fatta con Microsoft Edge senza interfaccia, con un profilo nuovo e senza toccare il banner dei cookie: con un visitatore reale il sito può comportarsi in modo diverso. Per la parte sui cookie il riferimento sono le Linee guida cookie e altri strumenti di tracciamento del Garante per la protezione dei dati personali, 10 giugno 2021. La soglia sulla scadenza del certificato e le cinque intestazioni controllate sono scelte dello strumento."))
     }
     [void]$c.Append((Par 'Controllo eseguito da ____________________     Firma ____________________'))
 
@@ -628,7 +628,7 @@ function Save-Verbale($d, $Uscita) {
     while ((Test-Path -LiteralPath (Join-Path $Uscita "$nome.docx")) -or (Test-Path -LiteralPath (Join-Path $Uscita "$nome.json"))) { $nome = "$base ($n)"; $n++ }
 
     $docx = Join-Path (Resolve-Path -LiteralPath $Uscita).ProviderPath "$nome.docx"
-    $piede = if ($d.pc) { "Verbale della postazione, prototipo $Versione." } else { "Esame di sito e posta, prototipo $Versione." }
+    $piede = if ($d.pc) { "Verbale della postazione, versione $Versione." } else { "Esame di sito e posta, versione $Versione." }
     Write-Docx $docx (Get-Corpo $d $esiti $differenze $dataPrima) $piede
     [ordered]@{ versione = $Versione; dati = $d; esiti = $esiti } | ConvertTo-Json -Depth 9 | Set-Content -LiteralPath (Join-Path $Uscita "$nome.json") -Encoding UTF8
     [pscustomobject]@{ docx = $docx; esiti = $esiti }
