@@ -25,7 +25,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versione = '0.4.2'
+$Versione = '0.4.3'
 $MinutiBlocco = 15   # soglia scelta per lo strumento, non è un obbligo di legge
 if (-not $Uscita) { $Uscita = Join-Path $PSScriptRoot 'Verbali' }
 

@@ -2,12 +2,15 @@
 import copy
 import glob
 import http.server
+import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 
 import docx
 
@@ -229,6 +232,53 @@ def prova_variabili(controlla):
         controlla(f"nessuna variabile maschera gli esiti in {nome}", not sospetti)
 
 
+SCRIPT_RICHIESTI = ("verbale-finestra.ps1", "verbale-postazione.ps1", "esame-dominio.ps1")
+LANCIATORI = {
+    "Verbale della postazione.cmd": "verbale-finestra.ps1 ",
+    "Avvia verbale.cmd": "verbale-postazione.ps1 ",
+    "Avvia verbale come amministratore.cmd": "verbale-postazione.ps1 -ComeAmministratore",
+    "Avvia esame di sito e posta.cmd": "verbale-postazione.ps1 -SoloDominio",
+}
+
+
+def prova_lanciatori(controlla, u):
+    """Da dentro lo zip Windows estrae solo il file aperto: senza gli script il lanciatore avvisa e non avvia nulla.
+
+    Al posto degli script veri ci sono script finti che scrivono in avviato.txt come sono stati chiamati."""
+    finto = ("Set-Content -LiteralPath (Join-Path $PSScriptRoot 'avviato.txt') -Encoding UTF8 "
+             "-Value ($MyInvocation.MyCommand.Name + ' ' + ($args -join ' '))")
+    casi = [("senza script", ())] + [(f"senza {s}", tuple(x for x in SCRIPT_RICHIESTI if x != s)) for s in SCRIPT_RICHIESTI]
+    avvisi = set()
+    for n, (nome, atteso) in enumerate(LANCIATORI.items()):
+        for k, (caso, presenti) in enumerate(casi + [("completo", SCRIPT_RICHIESTI)]):
+            cartella = os.path.join(u, f"prova {n}{k} & con (segni)")
+            os.mkdir(cartella)
+            lanciatore = shutil.copy(os.path.join(QUI, nome), cartella)
+            for s in presenti:
+                with open(os.path.join(cartella, s), "w", encoding="utf-8-sig") as h:
+                    h.write(finto)
+            # come Esplora file: cmd /c con il percorso fra virgolette doppie
+            r = subprocess.run(f'cmd.exe /d /c ""{lanciatore}""', stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+            uscita = r.stdout.decode("cp850", "replace")
+            avviato = os.path.join(cartella, "avviato.txt")
+            if caso == "completo":
+                fine = time.time() + 20
+                while not os.path.isfile(avviato) and time.time() < fine:
+                    time.sleep(0.2)
+                with open(avviato, encoding="utf-8-sig") if os.path.isfile(avviato) else io.StringIO() as h:
+                    controlla(f"{nome}: con gli script avvia quello giusto", h.read().strip("\n") == atteso)
+                controlla(f"{nome}: con gli script nessun avviso", "Estrai tutto" not in uscita)
+            else:
+                controlla(f"{nome}: {caso} avvisa e si ferma",
+                          r.returncode == 1 and "Estrai tutto" in uscita and not os.path.isfile(avviato))
+                avvisi.add(uscita)
+    controlla("lanciatori: stesso avviso in tutti", len(avvisi) == 1)
+    for nome in LANCIATORI:
+        with open(os.path.join(QUI, nome), "rb") as h:
+            b = h.read()
+        controlla(f"{nome}: solo caratteri ASCII e righe CRLF", b.isascii() and b.count(b"\n") == b.count(b"\r\n"))
+
+
 def prova_finestra(controlla, u):
     """Finestra grafica: anteprima disegnata da un verbale finto e un controllo vero ridotto a icona."""
     FIN = os.path.join(QUI, "verbale-finestra.ps1")
@@ -375,6 +425,8 @@ def main():
         prova_visita(controlla, u)
 
     prova_variabili(controlla)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as u:
+        prova_lanciatori(controlla, u)
     with tempfile.TemporaryDirectory() as u:
         prova_finestra(controlla, u)
     print("FALLITE:", len(falliti))

@@ -1,4 +1,4 @@
-Verbale della postazione 0.4.2
+Verbale della postazione 0.4.3
 
 A che cosa serve
 
@@ -18,6 +18,9 @@ dalla cartella estratta senza installazione.
 
 1. Si estrae il contenuto dello zip, per esempio con "Estrai tutto". Si  
    lasciano i file .cmd e gli script .ps1 nella stessa cartella.  
+   Se si apre un file .cmd dallo zip non estratto, lo strumento non parte  
+   e nella finestra del comando compare un messaggio che spiega che cosa  
+   fare.  
 2. Si fa doppio clic su "Verbale della postazione.cmd" per aprire la  
    finestra. All'apertura del file Windows può mostrare un avviso di  
    sicurezza.  
@@ -104,9 +107,10 @@ Limiti
 7. Con un filtro HTTPS di un antivirus o di un proxy si legge il  
    certificato del filtro. Il verbale lo segnala se l'emittente è fra i  
    nomi noti allo strumento.  
-8. Lo strumento è stato provato il 7 e l'8 dicembre 2026 su due PC con  
-   Windows 11 Home, la versione 0.4.2 su uno dei due. Non è stato  
-   provato su Windows 10 né su Windows Pro.
+8. La versione 0.4.3 è stata provata il 10 dicembre 2026 su un PC con  
+   Windows 11 Home. Le versioni precedenti sono state provate il 7 e  
+   l'8 dicembre 2026 su due PC con Windows 11 Home. Lo strumento non è  
+   stato provato su Windows 10 né su Windows Pro.
 
 Uso responsabile
 
